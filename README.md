@@ -1,12 +1,25 @@
-# DeskFold — 桌面文件夹「单击原地展开」
+一句话定位：单击 Windows 桌面上的文件夹，原地展开文件夹面板，同时软件轻量化且具有极低占用。
 
-给 Windows 桌面加上类似安卓的交互：**单击桌面上的文件夹图标，它在原地弹出一个小面板，直接点里面的图标就能打开**（也可用键盘方向键 + Enter / 空格，或滚轮翻页）。
-
-- 技术栈：C++20 + Win32 + Direct2D（软件 DC 渲染目标）+ DirectWrite，**单个 exe、零运行时依赖**
-- 视觉：深/浅色 + 强调色（Accent）实时跟随 Windows 主题（`AppsUseLightTheme` / `HKCU\...\DWM\AccentColor`，监听 `WM_SETTINGCHANGE("ImmersiveColorSet")` 与 `WM_DWMCOLORIZATIONCOLORCHANGED`），Win11 圆角 + 1px 描边 + 阴影 + Segoe UI Variable 字体 + 悬停高亮 + 主题色键盘焦点环；带克制的轻量动画
-- 定位：纯事件驱动、无轮询、空闲 CPU 0%
+# DeskFold — 给 Windows 桌面加上类似安卓的交互文件夹快捷面板
 
 ![DeskFold 预览](assets/preview.png)
+
+## 特性
+
+- **跟随 Windows 主题**：浅色/深色与 Accent 强调色实时同步
+- **单文件零依赖**：C++20 + Win32 + Direct2D，静态 CRT，exe 约 300 KB
+- **极致性能**：常驻 Working Set 18.4 MB / Private 3.8 MB / 8 线程，空闲 CPU 0.00%
+
+## 快速开始
+
+下载并运行 `deskfold.exe`。
+
+## 技术
+
+- **`ID2D1DCRenderTarget` 软件渲染 + DIB 后备缓冲 + BitBlt** 取代硬件 `ID2D1HwndRenderTarget`：跳过 D3D11/DXGI 设备创建，也消除了显存驱动的 24 个线程与 ~50 MB 占用
+- 纯事件驱动：WinEvent 钩子 + 低级鼠标钩子，零轮询，面板跨隐藏持久保留、启动即预热
+- 悬停预取 + 3 线程 MTA 图标池（`ICONONLY`）+ 枚举/图标位图双缓存
+- 桌面图标矩形用 MSAA 缓存，点击命中 O(n) 无现场 COM 调用
 
 ## 使用
 
