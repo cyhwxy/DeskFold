@@ -1,0 +1,15 @@
+# build outputs
+build/
+*.obj
+*.pdb
+*.ilk
+*.res
+*.exe
+
+# python
+__pycache__/
+*.pyc
+
+# misc
+*.log
+*.png.bak
